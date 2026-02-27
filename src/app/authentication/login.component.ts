@@ -89,6 +89,11 @@ export class LoginComponent implements OnInit {
         (response: any) => {
           const data = response;
           if (data.authenticated) {
+            // We need to know if this person is a peer
+            // this can be extended to support multiple roles in the future
+            if(_.find(data.user.roles, { uuid: '0c80c7db-4730-4507-be05-9f1aa0e86b1a' })) {
+              this.localStorageService.setItem('isPeer', 'true');
+            }
             /// update forms in cache ////
             const lastChecked = this.formUpdaterService.getDateLastChecked();
             if (lastChecked !== new Date().toDateString()) {
@@ -103,12 +108,12 @@ export class LoginComponent implements OnInit {
 
               if (previousRoute && previousRoute.length > 1) {
                 if (previousRoute && previousRoute.indexOf('login') !== -1) {
-                  this.router.navigate(['/']);
+                  this.redirectByUserRole();
                 } else {
                   this.router.navigate([previousRoute]);
                 }
               } else {
-                this.router.navigate(['/']);
+                this.redirectByUserRole();
               }
               if (
                 userDefaultLocation === null ||
@@ -128,7 +133,7 @@ export class LoginComponent implements OnInit {
                   this.router.navigate(['/user-default-properties']);
                 }
               } else {
-                this.router.navigate(['/']);
+                this.redirectByUserRole();
               }
             }
           } else {
@@ -159,6 +164,20 @@ export class LoginComponent implements OnInit {
   public clearAndFocusPassword() {
     this.passwordField.first.nativeElement.focus();
     this.passwordField.first.nativeElement.value = '';
+  }
+
+  public redirectByUserRole() {
+    const isPeer = this.localStorageService.getItem('isPeer');
+    if (isPeer === 'true') {
+      this.redirectToPeerDahsboard();
+    } else {
+      this.router.navigate(['/']);
+    }
+  }
+
+  public redirectToPeerDahsboard() {
+    
+    this.router.navigate(['/clinic-dashboard/dbe94e9c-c882-4ec0-9edc-d0038069cd00/cdm/pt4a-peer']);
   }
 
   public isUpdateAvailable(): Observable<UpdateAvailableEvent> {

@@ -18,6 +18,8 @@ export class Pt4aComponent implements OnInit {
   public patient: any;
   public uuid: string;
   rowData: any[] = [];
+  nextWeekRowData: any[] = [];
+  laterRowData: any[] = [];
 
   columnDefs = [
     { headerName: 'NAME', field: 'name' },
@@ -51,10 +53,54 @@ export class Pt4aComponent implements OnInit {
 
     this.pt4aService.getPeerPatients(reportParams).subscribe(
       (result: any) => {
+        console.table(result);
         this.rowData = result;
+        this.nextWeekRowData = this.getPatientsWithTcaInNextWeek(result);
+        this.laterRowData = this.getPatientsOutsideNextWeek(result);
       },
       (error: any) => {}
     );
+  }
+
+  private getPatientsWithTcaInNextWeek(patients: any[]): any[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const nextWeek = new Date(today);
+    nextWeek.setDate(today.getDate() + 7);
+    nextWeek.setHours(23, 59, 59, 999);
+
+    return (patients || []).filter((patient: any) => {
+      const tcaDate = this.parseTcaDate(patient && patient.tca);
+      return tcaDate && tcaDate >= today && tcaDate <= nextWeek;
+    });
+  }
+
+  private getPatientsOutsideNextWeek(patients: any[]): any[] {
+    const nextWeekPatients = this.getPatientsWithTcaInNextWeek(patients);
+    const nextWeekPatientUuids = new Set(
+      nextWeekPatients.map((patient: any) => patient.patient_uuid)
+    );
+
+    return (patients || []).filter(
+      (patient: any) => !nextWeekPatientUuids.has(patient.patient_uuid)
+    );
+  }
+
+  private parseTcaDate(tca: string): Date | null {
+    if (!tca) {
+      return null;
+    }
+
+    const sanitizedTca = tca.toString().replace(/'/g, '').trim();
+    const parsedDate = new Date(sanitizedTca);
+
+    if (isNaN(parsedDate.getTime())) {
+      return null;
+    }
+
+    parsedDate.setHours(0, 0, 0, 0);
+    return parsedDate;
   }
 
   startVisit(event: any) {

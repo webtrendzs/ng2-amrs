@@ -1,7 +1,16 @@
+<h4>Patients with TCA in the next 7 days</h4>
 <ag-grid-angular
-  style="width: 30vw; height: 30vh"
-  class="ag-blue"
-  [rowData]="rowData"
+  class="ag-blue pt4a-grid"
+  [rowData]="nextWeekRowData"
+  [columnDefs]="columnDefs"
+  (rowClicked)="startVisit($event)"
+>
+</ag-grid-angular>
+
+<h4>Other patients</h4>
+<ag-grid-angular
+  class="ag-blue pt4a-grid"
+  [rowData]="laterRowData"
   [columnDefs]="columnDefs"
   (rowClicked)="startVisit($event)"
 >
