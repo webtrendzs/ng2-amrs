@@ -65,6 +65,12 @@ export class AppSettingsService {
       amrsUrl: '/test-amrs',
       etlUrl: '/etl-server-test-worcester/etl',
       amrsIdGenUrl: '/amrs-id-generator'
+    },
+    {
+      name: 'AMRS PT4A',
+      amrsUrl: '/amrs',
+      etlUrl: '/etl-server-test-internal7/etl',
+      amrsIdGenUrl: '/amrs-id-generator'
     }
   ];
 

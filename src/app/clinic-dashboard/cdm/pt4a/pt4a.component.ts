@@ -20,12 +20,15 @@ export class Pt4aComponent implements OnInit {
   rowData: any[] = [];
   nextWeekRowData: any[] = [];
   laterRowData: any[] = [];
+  private gridApis: any[] = [];
 
   columnDefs = [
     { headerName: 'NAME', field: 'name' },
     { headerName: 'IDENTIFIER', field: 'identifier' },
     { headerName: 'TCA', field: 'tca' },
-    { headerName: 'DRUG', field: 'drug' }
+    { headerName: 'DRUG', field: 'drug' },
+    { headerName: 'STRENGTH', field: 'strength' },
+    { headerName: 'DAILY DOSE', field: 'dailyDose' }
   ];
 
   constructor(
@@ -36,6 +39,19 @@ export class Pt4aComponent implements OnInit {
   ) {}
   ngOnInit() {
     this.fetchUser();
+  }
+
+  onGridReady(params: any) {
+    this.registerGridApi(params && params.api);
+    this.sizeColumns(params && params.api);
+  }
+
+  onFirstDataRendered(params: any) {
+    this.sizeColumns(params && params.api);
+  }
+
+  onGridSizeChanged(params: any) {
+    this.sizeColumns(params && params.api);
   }
 
   public get getReportParams(): ReportParams {
@@ -53,10 +69,10 @@ export class Pt4aComponent implements OnInit {
 
     this.pt4aService.getPeerPatients(reportParams).subscribe(
       (result: any) => {
-        console.table(result);
         this.rowData = result;
         this.nextWeekRowData = this.getPatientsWithTcaInNextWeek(result);
         this.laterRowData = this.getPatientsOutsideNextWeek(result);
+        this.resizeAllGrids();
       },
       (error: any) => {}
     );
@@ -119,5 +135,26 @@ export class Pt4aComponent implements OnInit {
       route.baseRoute +
       '/visit';
     this.router.navigate([_route], {});
+  }
+
+  private registerGridApi(api: any) {
+    if (!api) {
+      return;
+    }
+
+    const alreadyRegistered = this.gridApis.some((registeredApi: any) => registeredApi === api);
+    if (!alreadyRegistered) {
+      this.gridApis.push(api);
+    }
+  }
+
+  private sizeColumns(api: any) {
+    if (api && typeof api.sizeColumnsToFit === 'function') {
+      setTimeout(() => api.sizeColumnsToFit(), 0);
+    }
+  }
+
+  private resizeAllGrids() {
+    this.gridApis.forEach((api: any) => this.sizeColumns(api));
   }
 }

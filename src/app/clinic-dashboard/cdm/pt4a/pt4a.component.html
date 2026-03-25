@@ -3,15 +3,22 @@
   class="ag-blue pt4a-grid"
   [rowData]="nextWeekRowData"
   [columnDefs]="columnDefs"
+  [domLayout]="'autoHeight'"
+  (gridReady)="onGridReady($event)"
+  (firstDataRendered)="onFirstDataRendered($event)"
+  (gridSizeChanged)="onGridSizeChanged($event)"
   (rowClicked)="startVisit($event)"
 >
 </ag-grid-angular>
 
 <h4>Other patients</h4>
 <ag-grid-angular
-  class="ag-blue pt4a-grid"
+  class="ag-blue pt4a-grid pt4a-grid-fixed"
   [rowData]="laterRowData"
   [columnDefs]="columnDefs"
+  (gridReady)="onGridReady($event)"
+  (firstDataRendered)="onFirstDataRendered($event)"
+  (gridSizeChanged)="onGridSizeChanged($event)"
   (rowClicked)="startVisit($event)"
 >
 </ag-grid-angular>

@@ -60,7 +60,28 @@ export class UserDefaultPropertiesComponent implements OnInit {
 
   public goToPatientSearch() {
     this.isLoading = true;
-    this.router.navigate(['patient-dashboard/patient-search']);
+    this.redirectByUserRole();
+  }
+
+  public redirectByUserRole() {
+    const isPeer = this.localStorageService.getItem('isPeer');
+    if (isPeer === 'true') {
+      this.redirectToPeerDashboard();
+    } else {
+      this.router.navigate(['/patient-dashboard/patient-search']);
+    }
+  }
+
+  public redirectToPeerDashboard() {
+    const userLocation = this.propertyLocationService.getCurrentUserDefaultLocationObject();
+    const locationUuid = userLocation && userLocation.uuid;
+
+    if (locationUuid) {
+      this.router.navigate(['/clinic-dashboard/' + locationUuid + '/cdm/pt4a-peer']);
+      return;
+    }
+
+    this.router.navigate(['/patient-dashboard/patient-search']);
   }
 
   public selectDepartment(event: any) {

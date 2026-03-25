@@ -78,6 +78,13 @@ class MockPropertyService {
     return 'test location';
   }
 
+  getCurrentUserDefaultLocationObject() {
+    return {
+      uuid: '08feb6b0-1352-11df-a1f1-0026b9348838',
+      display: 'Naitiri'
+    };
+  }
+
   getLocations() {
     return new BehaviorSubject(null).asObservable();
   }
@@ -128,7 +135,9 @@ describe('Component: User Default Settings Unit Tests', () => {
     fixture: ComponentFixture<UserDefaultPropertiesComponent>,
     injector: any,
     activeRoute: MockActivatedRoute,
-    component: UserDefaultPropertiesComponent;
+    component: UserDefaultPropertiesComponent,
+    router: any,
+    localStorageService: LocalStorageService;
 
   beforeEach(async(() => {
     activeRoute = new MockActivatedRoute();
@@ -192,6 +201,8 @@ describe('Component: User Default Settings Unit Tests', () => {
         injector = fixture.debugElement.injector;
         propertiesResourceService = TestBed.get(UserDefaultPropertiesService);
         activeRoute = fixture.debugElement.injector.get(ActivatedRoute) as any;
+        router = TestBed.get(Router);
+        localStorageService = TestBed.get(LocalStorageService);
         activeRoute.testParamMap = { confirm: 1 };
       });
   }));
@@ -226,5 +237,25 @@ describe('Component: User Default Settings Unit Tests', () => {
     expect(component.select).toHaveBeenCalled();
 
     done();
+  });
+
+  it('should redirect peer user to peer dashboard on done', () => {
+    spyOn(localStorageService, 'getItem').and.returnValue('true');
+
+    component.goToPatientSearch();
+
+    expect(router.navigate).toHaveBeenCalledWith([
+      '/clinic-dashboard/08feb6b0-1352-11df-a1f1-0026b9348838/cdm/pt4a-peer'
+    ]);
+  });
+
+  it('should redirect non-peer user to patient search on done', () => {
+    spyOn(localStorageService, 'getItem').and.returnValue(null);
+
+    component.goToPatientSearch();
+
+    expect(router.navigate).toHaveBeenCalledWith([
+      'patient-dashboard/patient-search'
+    ]);
   });
 });

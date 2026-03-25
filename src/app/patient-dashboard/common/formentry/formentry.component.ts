@@ -46,6 +46,7 @@ import { UserDefaultPropertiesService } from '../../../user-default-properties/u
 import { UserService } from '../../../openmrs-api/user.service';
 import { PatientConsentResourceService } from './../../../openmrs-api/patient-consent-resource.service';
 import { Covid19ResourceService } from './../../../etl-api/covid-19-resource-service';
+import { LocalStorageService } from '../../../utils/local-storage.service';
 
 // interfaces
 import { ReferralStatus } from './../../../interfaces/referral-status.interface';
@@ -89,6 +90,7 @@ export class FormentryComponent implements OnInit, OnDestroy {
   public isGroupVisit = false;
   public isOncologyReferral = false;
   public isReferral: boolean;
+  public isPeer: boolean = false;
   public oncologyReferral: boolean;
   public patient: Patient = null;
   public preserveFormAsDraft = true;
@@ -177,7 +179,8 @@ export class FormentryComponent implements OnInit, OnDestroy {
     private covid19Service: Covid19ResourceService,
     private propertyLocationService: UserDefaultPropertiesService,
     private programManagerService: ProgramManagerService,
-    private holidaysResourceService: HolidaysResourceService
+    private holidaysResourceService: HolidaysResourceService,
+    private localStorageService: LocalStorageService
   ) {}
 
   public ngOnInit() {
@@ -187,6 +190,8 @@ export class FormentryComponent implements OnInit, OnDestroy {
       'ngOnInit'
     );
     this.wireDataSources();
+    const isPeer = this.localStorageService.getItem('isPeer');
+    this.isPeer = isPeer === 'true';
     const componentRef = this;
     this.route.params.subscribe((routeParams) => {
       if (routeParams) {
@@ -469,6 +474,11 @@ export class FormentryComponent implements OnInit, OnDestroy {
               '/formentry/3fbc8512-b37b-4bc2-a0f4-8d0ac7955127'
           ]);
         }
+        break;
+      case 'patientList':
+        this.showSuccessDialog = false;
+        this.preserveFormAsDraft = false;
+        this.router.navigate(['/clinic-dashboard/dbe94e9c-c882-4ec0-9edc-d0038069cd00/cdm/pt4a-peer']);
         break;
       default:
         console.error('unknown path');

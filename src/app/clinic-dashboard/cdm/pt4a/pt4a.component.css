@@ -1,5 +1,8 @@
 .pt4a-grid {
-	width: 30vw;
-	height: 30vh;
+	width: 100%;
 	margin-bottom: 16px;
+}
+
+.pt4a-grid-fixed {
+	height: 30vh;
 }

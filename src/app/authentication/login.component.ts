@@ -89,9 +89,13 @@ export class LoginComponent implements OnInit {
         (response: any) => {
           const data = response;
           if (data.authenticated) {
+            this.loginSuccess.emit(true);
             // We need to know if this person is a peer
             // this can be extended to support multiple roles in the future
-            if(_.find(data.user.roles, { uuid: '0c80c7db-4730-4507-be05-9f1aa0e86b1a' })) {
+            const isPeerUser = !!_.find(data.user.roles, {
+              uuid: '0c80c7db-4730-4507-be05-9f1aa0e86b1a'
+            });
+            if (isPeerUser) {
               this.localStorageService.setItem('isPeer', 'true');
             }
             /// update forms in cache ////
@@ -106,15 +110,6 @@ export class LoginComponent implements OnInit {
               );
               const userDefaultLocation = this.userDefaultPropertiesService.getCurrentUserDefaultLocation();
 
-              if (previousRoute && previousRoute.length > 1) {
-                if (previousRoute && previousRoute.indexOf('login') !== -1) {
-                  this.redirectByUserRole();
-                } else {
-                  this.router.navigate([previousRoute]);
-                }
-              } else {
-                this.redirectByUserRole();
-              }
               if (
                 userDefaultLocation === null ||
                 userDefaultLocation === undefined ||
@@ -132,11 +127,27 @@ export class LoginComponent implements OnInit {
                 } else {
                   this.router.navigate(['/user-default-properties']);
                 }
+                return;
+              }
+
+              // Prioritize role-based routing for peers before previousRoute redirects.
+              if (isPeerUser) {
+                this.redirectByUserRole();
+                return;
+              }
+
+              if (
+                previousRoute &&
+                previousRoute.length > 1 &&
+                previousRoute.indexOf('login') === -1
+              ) {
+                this.router.navigate([previousRoute]);
               } else {
                 this.redirectByUserRole();
               }
             }
           } else {
+            this.loginFailure.emit(false);
             this.error = Messages.WRONG_USERNAME_PASSWORD;
             this.clearAndFocusPassword();
           }
@@ -150,8 +161,6 @@ export class LoginComponent implements OnInit {
           }
         }
       );
-
-    this.loginSuccess.emit(true);
   }
 
   get shouldSetLocation() {
@@ -176,8 +185,15 @@ export class LoginComponent implements OnInit {
   }
 
   public redirectToPeerDahsboard() {
-    
-    this.router.navigate(['/clinic-dashboard/dbe94e9c-c882-4ec0-9edc-d0038069cd00/cdm/pt4a-peer']);
+    const userLocation = this.userDefaultPropertiesService.getCurrentUserDefaultLocationObject();
+    const locationUuid = userLocation && userLocation.uuid;
+
+    if (locationUuid) {
+      this.router.navigate(['/clinic-dashboard/' + locationUuid + '/cdm/pt4a-peer']);
+      return;
+    }
+
+    this.router.navigate(['/']);
   }
 
   public isUpdateAvailable(): Observable<UpdateAvailableEvent> {
