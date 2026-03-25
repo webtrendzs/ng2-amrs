@@ -60,15 +60,23 @@ export class UserDefaultPropertiesComponent implements OnInit {
 
   public goToPatientSearch() {
     this.isLoading = true;
-    this.redirectByUserRole();
+    Promise.resolve(this.redirectByUserRole())
+      .then((navigated: boolean) => {
+        if (!navigated) {
+          this.isLoading = false;
+        }
+      })
+      .catch(() => {
+        this.isLoading = false;
+      });
   }
 
   public redirectByUserRole() {
     const isPeer = this.localStorageService.getItem('isPeer');
     if (isPeer === 'true') {
-      this.redirectToPeerDashboard();
+      return this.redirectToPeerDashboard();
     } else {
-      this.router.navigate(['/patient-dashboard/patient-search']);
+      return this.router.navigate(['/patient-dashboard/patient-search']);
     }
   }
 
@@ -77,11 +85,12 @@ export class UserDefaultPropertiesComponent implements OnInit {
     const locationUuid = userLocation && userLocation.uuid;
 
     if (locationUuid) {
-      this.router.navigate(['/clinic-dashboard/' + locationUuid + '/cdm/pt4a-peer']);
-      return;
+      return this.router.navigate([
+        '/clinic-dashboard/' + locationUuid + '/cdm/pt4a-peer'
+      ]);
     }
 
-    this.router.navigate(['/patient-dashboard/patient-search']);
+    return this.router.navigate(['/patient-dashboard/patient-search']);
   }
 
   public selectDepartment(event: any) {

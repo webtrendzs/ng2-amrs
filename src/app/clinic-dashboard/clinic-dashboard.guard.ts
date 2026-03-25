@@ -32,29 +32,26 @@ export class ClinicDashboardGuard
     routeSnapshot: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): boolean {
-    const component: any = routeSnapshot.component;
-    if (component.name === 'ClinicDashboardComponent') {
-      const userLocation = this.userDefaultProperties.getCurrentUserDefaultLocationObject();
-      const locationUuid = routeSnapshot.params['location_uuid'];
-      if (locationUuid) {
-        this.clinicDashboardCacheService.setCurrentClinic(locationUuid);
-        const routes = this.clinicRoutesFactory.createClinicDashboardRoutes(
-          locationUuid
-        );
-        this.dynamicRoutesService.setClinicDashBoardRoutes(routes);
-      } else if (userLocation && userLocation.uuid) {
-        this.clinicDashboardCacheService.setCurrentClinic(userLocation.uuid);
-        this.router.navigate([
-          '/clinic-dashboard',
-          userLocation.uuid,
-          'general',
-          'daily-schedule'
-        ]);
-      } else {
-        return true;
-      }
+    const userLocation = this.userDefaultProperties.getCurrentUserDefaultLocationObject();
+    const locationUuid = routeSnapshot.params['location_uuid'];
+    if (locationUuid) {
+      this.clinicDashboardCacheService.setCurrentClinic(locationUuid);
+      const routes = this.clinicRoutesFactory.createClinicDashboardRoutes(
+        locationUuid
+      );
+      this.dynamicRoutesService.setClinicDashBoardRoutes(routes);
+    } else if (userLocation && userLocation.uuid) {
+      this.clinicDashboardCacheService.setCurrentClinic(userLocation.uuid);
+      this.router.navigate([
+        '/clinic-dashboard',
+        userLocation.uuid,
+        'general',
+        'daily-schedule'
+      ]);
       return true;
     }
+
+    return true;
   }
 
   public canDeactivate(target: ClinicDashboardComponent): boolean {
